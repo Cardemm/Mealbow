@@ -8,21 +8,39 @@
 
 /* Begin PBXBuildFile section */
 		A00000000000000000000001 /* MealbowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002 /* MealbowApp.swift */; };
-		B00000000000000000000001 = {isa = PBXBuildFile; fileRef = B00000000000000000000002; };
-		B00000000000000000000003 = {isa = PBXBuildFile; fileRef = B00000000000000000000004; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B00000000000000000000001 /* MealbowWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* MealbowWidget.swift */; };
+		B00000000000000000000003 /* MealbowWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* MealbowWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		B00000000000000000000005 = {isa = PBXContainerItemProxy; containerPortal = A0000000000000000000000B; proxyType = 1; remoteGlobalIDString = B00000000000000000000006; remoteInfo = MealbowWidget; };
+		B00000000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0000000000000000000000B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B00000000000000000000006;
+			remoteInfo = MealbowWidget;
+		};
 /* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
-		B00000000000000000000007 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (B00000000000000000000003, ); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		B00000000000000000000007 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B00000000000000000000003 /* MealbowWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		A00000000000000000000002 /* MealbowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealbowApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000003 /* Mealbow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mealbow.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealbowWidget.swift; sourceTree = "<group>"; };
-		B00000000000000000000004 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MealbowWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000002 /* MealbowWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealbowWidget.swift; sourceTree = "<group>"; };
+		B00000000000000000000004 /* MealbowWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MealbowWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,7 +51,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B0000000000000000000000C = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B0000000000000000000000C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -63,7 +87,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		B00000000000000000000008 = {isa = PBXGroup; children = (B00000000000000000000002, ); path = MealbowWidget; sourceTree = "<group>"; };
+		B00000000000000000000008 /* MealbowWidget */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000002 /* MealbowWidget.swift */,
+			);
+			path = MealbowWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -79,14 +110,30 @@
 			buildRules = (
 			);
 			dependencies = (
-				B00000000000000000000009,
+				B00000000000000000000009 /* PBXTargetDependency */,
 			);
 			name = Mealbow;
 			productName = Mealbow;
 			productReference = A00000000000000000000003 /* Mealbow.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B00000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = B0000000000000000000000A; buildPhases = (B0000000000000000000000B, B0000000000000000000000C, B0000000000000000000000D, ); buildRules = (); dependencies = (); name = MealbowWidget; productName = MealbowWidget; productReference = B00000000000000000000004; productType = "com.apple.product-type.app-extension"; };
+		B00000000000000000000006 /* MealbowWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0000000000000000000000A /* Build configuration list for PBXNativeTarget "MealbowWidget" */;
+			buildPhases = (
+				B0000000000000000000000B /* Sources */,
+				B0000000000000000000000C /* Frameworks */,
+				B0000000000000000000000D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MealbowWidget;
+			productName = MealbowWidget;
+			productReference = B00000000000000000000004 /* MealbowWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -128,7 +175,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B0000000000000000000000D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B0000000000000000000000D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -140,12 +193,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B0000000000000000000000B = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000001, ); runOnlyForDeploymentPostprocessing = 0; };
+		B0000000000000000000000B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000001 /* MealbowWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		B00000000000000000000009 = {isa = PBXTargetDependency; target = B00000000000000000000006; targetProxy = B00000000000000000000005; };
+		B00000000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B00000000000000000000006 /* MealbowWidget */;
+			targetProxy = B00000000000000000000005 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
 		A0000000000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -232,10 +297,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = Mealbow/Mealbow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FFKDQSCF39;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -249,10 +317,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = Mealbow/Mealbow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FFKDQSCF39;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -260,8 +331,56 @@
 			};
 			name = Release;
 		};
-		B0000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MealbowWidget/MealbowWidget.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = FFKDQSCF39; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MealbowWidget/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow.widget; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";}; name = Debug; };
-		B0000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MealbowWidget/MealbowWidget.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = FFKDQSCF39; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MealbowWidget/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", ); PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow.widget; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";}; name = Release; };
+		B0000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MealbowWidget/MealbowWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FFKDQSCF39;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MealbowWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B0000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MealbowWidget/MealbowWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FFKDQSCF39;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MealbowWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cardemm.mealbow.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -283,7 +402,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B0000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000E, B0000000000000000000000F, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B0000000000000000000000A /* Build configuration list for PBXNativeTarget "MealbowWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0000000000000000000000E /* Debug */,
+				B0000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
 	rootObject = A0000000000000000000000B /* Project object */;

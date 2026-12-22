@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 enum Category: String, CaseIterable, Codable, Identifiable {
     case meat = "Meat", vegetables = "Vegetables", rice = "Rice", pasta = "Pasta"
@@ -42,15 +43,28 @@ struct Meal: Codable, Identifiable {
     @Published var errorMessage: String?
     private let key = "mealbow.meals.v1"
     init() {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return }
-        do { meals = try JSONDecoder().decode([Meal].self, from: data) }
-        catch { errorMessage = "Your saved meals could not be loaded. They have not been overwritten." }
+        guard let data = UserDefaults.standard.data(forKey: key) else {
+            publishWidgetSnapshot()
+            return
+        }
+        do {
+            meals = try JSONDecoder().decode([Meal].self, from: data)
+            publishWidgetSnapshot()
+        } catch { errorMessage = "Your saved meals could not be loaded. They have not been overwritten." }
     }
     private func save() {
         // Preserve unreadable data instead of replacing it with an empty list.
         guard errorMessage == nil else { return }
-        do { UserDefaults.standard.set(try JSONEncoder().encode(meals), forKey: key) }
-        catch { errorMessage = "Your meals could not be saved." }
+        do {
+            UserDefaults.standard.set(try JSONEncoder().encode(meals), forKey: key)
+            publishWidgetSnapshot()
+        } catch { errorMessage = "Your meals could not be saved." }
+    }
+    private func publishWidgetSnapshot() {
+        guard let shared = UserDefaults(suiteName: "group.com.cardemm.mealbow"),
+              let data = try? JSONEncoder().encode(meals) else { return }
+        shared.set(data, forKey: key)
+        WidgetCenter.shared.reloadTimelines(ofKind: "MealbowRainbowWidget")
     }
     func meal(on date: Date, time: MealTime) -> Meal? {
         meals.first { Calendar.current.isDate($0.date, inSameDayAs: date) && $0.time == time }

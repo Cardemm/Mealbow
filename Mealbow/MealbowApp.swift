@@ -175,12 +175,12 @@ struct PlannerView: View {
                 }
             } message: { Text("This removes all meals from the displayed week.") }
             .sheet(item: $selectedSlot) { slot in MealEditor(slot: slot) }
-            .alert("Storage problem", isPresented: Binding(
-                get: { store.errorMessage != nil },
-                set: { _ in }
-            )) {
-                Button("OK") { }
-            } message: { Text(store.errorMessage ?? "") }
+            .safeAreaInset(edge: .bottom) {
+                if let error = store.errorMessage {
+                    Text(error).font(.footnote).foregroundStyle(.white)
+                        .padding().frame(maxWidth: .infinity).background(.red)
+                }
+            }
         }
     }
 }

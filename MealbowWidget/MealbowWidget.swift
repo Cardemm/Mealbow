@@ -4,6 +4,7 @@ import WidgetKit
 private struct WidgetMeal: Decodable {
     let date: Date
     let categories: [String]
+    let children: [String]?
 }
 
 private struct RainbowCategory: Identifiable {
@@ -32,8 +33,8 @@ private struct RainbowEntry: TimelineEntry {
 private struct RainbowProvider: TimelineProvider {
     func placeholder(in context: Context) -> RainbowEntry {
         RainbowEntry(date: Date(), meals: [
-            WidgetMeal(date: Date(), categories: ["Meat", "Vegetables", "Fish"]),
-            WidgetMeal(date: Date(), categories: ["Vegetables", "Rice", "Eggs"])
+            WidgetMeal(date: Date(), categories: ["Meat", "Vegetables", "Fish"], children: ["Marcos"]),
+            WidgetMeal(date: Date(), categories: ["Vegetables", "Rice", "Eggs"], children: ["Marcos"])
         ], isAvailable: true)
     }
 
@@ -63,6 +64,7 @@ private struct RainbowProvider: TimelineProvider {
         }
         return RainbowEntry(date: date, meals: meals.filter {
             $0.date >= interval.start && $0.date < interval.end
+                && ($0.children?.contains("Marcos") ?? true)
         }, isAvailable: true)
     }
 }

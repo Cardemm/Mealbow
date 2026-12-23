@@ -112,7 +112,15 @@ struct Meal: Codable, Identifiable {
     func set(_ meal: Meal, editingID: UUID?) {
         var updated: [Meal] = []
         for var existing in meals {
-            if existing.id == editingID { continue }
+            if existing.id == editingID {
+                // Keep the original meal for children removed from this edit.
+                existing.children.removeAll { meal.children.contains($0) }
+                if !existing.children.isEmpty {
+                    existing.id = UUID()
+                    updated.append(existing)
+                }
+                continue
+            }
             if Calendar.current.isDate(existing.date, inSameDayAs: meal.date) && existing.time == meal.time {
                 existing.children.removeAll { meal.children.contains($0) }
             }

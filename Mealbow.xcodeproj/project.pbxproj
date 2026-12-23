@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C00000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000002 /* Assets.xcassets */; };
 		A00000000000000000000001 /* MealbowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002 /* MealbowApp.swift */; };
 		B00000000000000000000001 /* MealbowWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* MealbowWidget.swift */; };
 		B00000000000000000000003 /* MealbowWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* MealbowWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -37,6 +38,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C00000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A00000000000000000000002 /* MealbowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealbowApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000003 /* Mealbow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mealbow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00000000000000000000002 /* MealbowWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealbowWidget.swift; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000002 /* MealbowApp.swift */,
+				C00000000000000000000002 /* Assets.xcassets */,
 			);
 			path = Mealbow;
 			sourceTree = "<group>";
@@ -172,6 +175,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C00000000000000000000001 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -294,6 +298,7 @@
 		A00000000000000000000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = Mealbow/Mealbow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -314,6 +319,7 @@
 		A00000000000000000000011 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = Mealbow/Mealbow.entitlements;
 				CODE_SIGN_STYLE = Automatic;

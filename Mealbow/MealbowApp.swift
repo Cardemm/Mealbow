@@ -157,7 +157,6 @@ struct PlannerView: View {
     @State private var week = Calendar.current.startOfDay(for: Date())
     @State private var selectedSlot: Slot?
     @State private var selectedChild: Child = .marcos
-    @State private var confirmClear = false
     private var calendar: Calendar {
         var calendar = Calendar.current
         calendar.firstWeekday = 2
@@ -177,12 +176,6 @@ struct PlannerView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    Picker("Child", selection: $selectedChild) {
-                        ForEach(Child.allCases) { child in
-                            Text(child.rawValue).tag(child)
-                        }
-                    }
-                    .pickerStyle(.segmented)
                     HStack {
                         Button { moveWeek(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                         Spacer()
@@ -238,23 +231,26 @@ struct PlannerView: View {
                             }
                         }
                         .background(.background, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16)
+                                .strokeBorder(calendar.isDateInToday(date) ? Color.accentColor.opacity(0.7) : .clear, lineWidth: 2)
+                        }
                     }
                 }.padding()
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Mealbow")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash") }
-                        .disabled(weekMeals.isEmpty)
-                        .accessibilityLabel("Clear this week")
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("Child", selection: $selectedChild) {
+                    ForEach(Child.allCases) { child in
+                        Text(child.rawValue).tag(child)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .padding()
+                .background(Color(uiColor: .systemGroupedBackground))
             }
-            .confirmationDialog("Clear this week?", isPresented: $confirmClear, titleVisibility: .visible) {
-                Button("Clear \(selectedChild.rawValue)'s week", role: .destructive) {
-                    store.remove(child: selectedChild, from: Set(weekMeals.map(\.id)))
-                }
-            } message: { Text("This removes meals from \(selectedChild.rawValue)'s displayed week. The other child's meals are kept.") }
             .sheet(item: $selectedSlot) { slot in MealEditor(slot: slot, child: selectedChild) }
             .safeAreaInset(edge: .bottom) {
                 if let error = store.errorMessage {

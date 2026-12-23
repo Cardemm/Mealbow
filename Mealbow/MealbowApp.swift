@@ -30,12 +30,41 @@ enum MealTime: String, CaseIterable, Codable, Identifiable {
     var id: String { rawValue }
 }
 
+enum Child: String, CaseIterable, Codable, Identifiable {
+    case marcos = "Marcos", amy = "Amy"
+    var id: String { rawValue }
+}
+
 struct Meal: Codable, Identifiable {
     var id: UUID = UUID()
     var date: Date
     var time: MealTime
     var name: String
     var categories: [Category]
+    var children: [Child]
+
+    init(id: UUID = UUID(), date: Date, time: MealTime, name: String,
+         categories: [Category], children: [Child]) {
+        self.id = id
+        self.date = date
+        self.time = time
+        self.name = name
+        self.categories = categories
+        self.children = children
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, date, time, name, categories, children }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        date = try values.decode(Date.self, forKey: .date)
+        time = try values.decode(MealTime.self, forKey: .time)
+        name = try values.decode(String.self, forKey: .name)
+        categories = try values.decode([Category].self, forKey: .categories)
+        // Meals saved before children were introduced are shared by both.
+        children = try values.decodeIfPresent([Child].self, forKey: .children) ?? Child.allCases
+    }
 }
 
 @MainActor final class MealStore: ObservableObject {
@@ -66,15 +95,39 @@ struct Meal: Codable, Identifiable {
         shared.set(data, forKey: key)
         WidgetCenter.shared.reloadTimelines(ofKind: "MealbowRainbowWidget")
     }
-    func meal(on date: Date, time: MealTime) -> Meal? {
-        meals.first { Calendar.current.isDate($0.date, inSameDayAs: date) && $0.time == time }
+    func meal(on date: Date, time: MealTime, child: Child) -> Meal? {
+        meals.first {
+            Calendar.current.isDate($0.date, inSameDayAs: date)
+                && $0.time == time && $0.children.contains(child)
+        }
     }
-    func set(_ meal: Meal) {
-        meals.removeAll { Calendar.current.isDate($0.date, inSameDayAs: meal.date) && $0.time == meal.time }
-        meals.append(meal)
+
+    func hasConflict(for meal: Meal, editingID: UUID?) -> Bool {
+        meals.contains {
+            $0.id != editingID && Calendar.current.isDate($0.date, inSameDayAs: meal.date)
+                && $0.time == meal.time && !$0.children.filter(meal.children.contains).isEmpty
+        }
     }
-    func delete(on date: Date, time: MealTime) {
-        meals.removeAll { Calendar.current.isDate($0.date, inSameDayAs: date) && $0.time == time }
+
+    func set(_ meal: Meal, editingID: UUID?) {
+        var updated: [Meal] = []
+        for var existing in meals {
+            if existing.id == editingID { continue }
+            if Calendar.current.isDate(existing.date, inSameDayAs: meal.date) && existing.time == meal.time {
+                existing.children.removeAll { meal.children.contains($0) }
+            }
+            if !existing.children.isEmpty { updated.append(existing) }
+        }
+        updated.append(meal)
+        meals = updated
+    }
+
+    func remove(child: Child, from ids: Set<UUID>) {
+        meals = meals.compactMap { meal in
+            var updated = meal
+            if ids.contains(meal.id) { updated.children.removeAll { $0 == child } }
+            return updated.children.isEmpty ? nil : updated
+        }
     }
 }
 
@@ -95,6 +148,7 @@ struct PlannerView: View {
     @EnvironmentObject private var store: MealStore
     @State private var week = Calendar.current.startOfDay(for: Date())
     @State private var selectedSlot: Slot?
+    @State private var selectedChild: Child = .marcos
     @State private var confirmClear = false
     private var calendar: Calendar {
         var calendar = Calendar.current
@@ -106,7 +160,7 @@ struct PlannerView: View {
     private var days: [Date] { (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) } }
     private var weekMeals: [Meal] {
         guard let end = calendar.date(byAdding: .day, value: 7, to: start) else { return [] }
-        return store.meals.filter { $0.date >= start && $0.date < end }
+        return store.meals.filter { $0.date >= start && $0.date < end && $0.children.contains(selectedChild) }
     }
     private func moveWeek(_ amount: Int) {
         if let date = calendar.date(byAdding: .weekOfYear, value: amount, to: start) { week = date }
@@ -115,6 +169,12 @@ struct PlannerView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    Picker("Child", selection: $selectedChild) {
+                        ForEach(Child.allCases) { child in
+                            Text(child.rawValue).tag(child)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                     HStack {
                         Button { moveWeek(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                         Spacer()
@@ -152,7 +212,7 @@ struct PlannerView: View {
                                         Text(time.rawValue.uppercased())
                                             .font(.caption.bold()).foregroundStyle(.secondary)
                                             .frame(width: 58, alignment: .leading)
-                                        if let meal = store.meal(on: date, time: time) {
+                                        if let meal = store.meal(on: date, time: time, child: selectedChild) {
                                             VStack(alignment: .leading, spacing: 7) {
                                                 Text(meal.name).font(.body.weight(.semibold))
                                                 Text(meal.categories.map(\.rawValue).joined(separator: " · "))
@@ -183,12 +243,11 @@ struct PlannerView: View {
                 }
             }
             .confirmationDialog("Clear this week?", isPresented: $confirmClear, titleVisibility: .visible) {
-                Button("Delete all meals this week", role: .destructive) {
-                    let ids = Set(weekMeals.map(\.id))
-                    store.meals.removeAll { ids.contains($0.id) }
+                Button("Clear \(selectedChild.rawValue)'s week", role: .destructive) {
+                    store.remove(child: selectedChild, from: Set(weekMeals.map(\.id)))
                 }
-            } message: { Text("This removes all meals from the displayed week.") }
-            .sheet(item: $selectedSlot) { slot in MealEditor(slot: slot) }
+            } message: { Text("This removes meals from \(selectedChild.rawValue)'s displayed week. The other child's meals are kept.") }
+            .sheet(item: $selectedSlot) { slot in MealEditor(slot: slot, child: selectedChild) }
             .safeAreaInset(edge: .bottom) {
                 if let error = store.errorMessage {
                     Text(error).font(.footnote).foregroundStyle(.white)
@@ -233,12 +292,27 @@ struct MealEditor: View {
     @EnvironmentObject private var store: MealStore
     @Environment(\.dismiss) private var dismiss
     let slot: Slot
+    let child: Child
     @State private var name = ""
     @State private var selected: Set<Category> = []
+    @State private var selectedChildren: Set<Child> = []
+    @State private var editingID: UUID?
+    @State private var confirmReplace = false
     private let columns = [GridItem(.adaptive(minimum: 100), spacing: 10)]
     var body: some View {
         NavigationStack {
             Form {
+                Section("For") {
+                    ForEach(Child.allCases) { person in
+                        Toggle(person.rawValue, isOn: Binding(
+                            get: { selectedChildren.contains(person) },
+                            set: { isSelected in
+                                if isSelected { selectedChildren.insert(person) }
+                                else { selectedChildren.remove(person) }
+                            }
+                        ))
+                    }
+                }
                 Section("Meal name") {
                     TextField("What are you having?", text: $name)
                 }
@@ -264,10 +338,10 @@ struct MealEditor: View {
                         }
                     }.padding(.vertical, 4)
                 }
-                if store.meal(on: slot.date, time: slot.time) != nil {
+                if let meal = store.meal(on: slot.date, time: slot.time, child: child) {
                     Section {
-                        Button("Delete meal", role: .destructive) {
-                            store.delete(on: slot.date, time: slot.time)
+                        Button("Remove from \(child.rawValue)'s plan", role: .destructive) {
+                            store.remove(child: child, from: [meal.id])
                             dismiss()
                         }
                     }
@@ -279,19 +353,41 @@ struct MealEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        store.set(Meal(date: Calendar.current.startOfDay(for: slot.date), time: slot.time,
-                                       name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-                                       categories: Category.allCases.filter { selected.contains($0) }))
-                        dismiss()
-                    }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selected.isEmpty || store.errorMessage != nil)
+                        if store.hasConflict(for: draftMeal, editingID: editingID) {
+                            confirmReplace = true
+                        } else {
+                            saveMeal()
+                        }
+                    }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selected.isEmpty || selectedChildren.isEmpty || store.errorMessage != nil)
                 }
             }
+            .confirmationDialog("Replace the existing meal?", isPresented: $confirmReplace, titleVisibility: .visible) {
+                Button("Replace meal", role: .destructive) { saveMeal() }
+            } message: {
+                Text("One of the selected children already has a meal for this time. Saving will replace it for them.")
+            }
             .onAppear {
-                if let meal = store.meal(on: slot.date, time: slot.time) {
+                if let meal = store.meal(on: slot.date, time: slot.time, child: child) {
+                    editingID = meal.id
                     name = meal.name
                     selected = Set(meal.categories)
+                    selectedChildren = Set(meal.children)
+                } else {
+                    selectedChildren = [child]
                 }
             }
         }
+    }
+
+    private var draftMeal: Meal {
+        Meal(id: editingID ?? UUID(), date: Calendar.current.startOfDay(for: slot.date),
+             time: slot.time, name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+             categories: Category.allCases.filter { selected.contains($0) },
+             children: Child.allCases.filter { selectedChildren.contains($0) })
+    }
+
+    private func saveMeal() {
+        store.set(draftMeal, editingID: editingID)
+        dismiss()
     }
 }
